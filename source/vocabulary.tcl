@@ -1,7 +1,7 @@
 # The words of the API. An answer can hold a word that is not here yet: treat it as you treat unknown.
 
 namespace eval ::email_validation {
-    variable sdk_version 1.0.2
+    variable sdk_version 1.0.3
     variable default_base_url https://api.email-validation.org
     variable eu_base_url https://api-eu.email-validation.org
     # A check of an address of this domain costs nothing: sandbox_address.

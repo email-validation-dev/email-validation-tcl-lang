@@ -4,6 +4,14 @@ All notable changes to the Tcl SDK (`email_validation`). The format follows [Kee
 Changelog](https://keepachangelog.com/en/1.1.0/) and the SDK uses [Semantic Versioning](https://semver.org/): a new
 vocabulary value, option or operation is a minor release; a removed or renamed public name is a major one.
 
+## [1.0.3] - 2026-12-30
+
+### Changed
+
+- The README says Tcl 8.5 or 8.6: do not use Tcl 9 yet, where a downloaded results file gets wrong access rights. Its
+  first bulk example waits for the job, saves the results and stops with an error when the job did not complete. Only
+  the version number changes in the code.
+
 ## [1.0.2] - 2026-12-30
 
 ### Changed

@@ -2,11 +2,11 @@
 
 Official Tcl client for the [email-validation.org](https://email-validation.org) API: validate single addresses, read
 credits, usage and service status, run bulk jobs (upload, wait, results, download) and verify webhook signatures. It is
-plain Tcl for version 8.5 or later: no extra package, only the `curl` program of your system.
+plain Tcl for version 8.5 or 8.6: no extra package, only the `curl` program of your system.
 
-It is tested with Tcl 8.5.9 on macOS (curl 8.14.1) and Tcl 8.6.17 on Linux (curl 8.18.0). Not tried: Tcl 9, a check
-through the live API. The tests use servers on the same machine, so make your first call with a test address,
-which is free.
+It is tested with Tcl 8.5.9 on macOS (curl 8.14.1) and Tcl 8.6.17 on Linux (curl 8.18.0). It has
+also checked an address through the live API. Do not use it with Tcl 9 yet: a results file that it downloads there gets
+wrong access rights. Make your first call with a test address, which is free.
 The SDK is for macOS and Linux. On Windows, use WSL.
 
 Documentation: https://email-validation.org/docs/sdks/tcl/
@@ -16,7 +16,7 @@ Documentation: https://email-validation.org/docs/sdks/tcl/
 Get the release beside your program:
 
 ```sh
-git clone --depth 1 --branch v1.0.2 https://github.com/email-validation-dev/email-validation-tcl-lang.git
+git clone --depth 1 --branch v1.0.3 https://github.com/email-validation-dev/email-validation-tcl-lang.git
 ```
 
 Then add its folder to the package path and load the package, as the quick start does.
@@ -115,9 +115,21 @@ puts [dict get [$client status] status] ;# operational, degraded or outage
 ## Bulk jobs
 
 ```tcl
-# create from a list (sent as JSON)
-set job [$client bulk create -emails {accepted@sandbox.email-validation.org no_mailbox@sandbox.email-validation.org}]
-puts [dict get $job id]
+proc progress {job} { puts [dict get $job status] }
+
+set job [$client bulk create -emails {accepted@sandbox.email-validation.org catch_all@sandbox.email-validation.org}]
+set id [dict get $job id]
+puts $id
+
+set done [$client bulk wait $id -timeout 3600 -on_progress progress]
+if {[dict get $done status] eq "completed"} {
+    # all rows, to a file, streamed: mail only the rows whose ev_action is "send"
+    $client bulk download $id results.csv
+} else {
+    # failed, cancelled or expired; or still ready: it could not start, e.g. insufficient_credits
+    # (buy credits, then $client bulk start $id)
+    error "job $id: [dict get $done status] ([dict get $done error_code])"
+}
 ```
 
 Each block creates one job: copy one of them, not several (every create is a new job, and a job that starts uses
