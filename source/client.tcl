@@ -316,20 +316,21 @@ proc ::email_validation::FailAnswer {id status headers text} {
     set code [TextField $envelope code]
     if {$code in $error_codes} {
         set message [TextField $envelope message]
-        if {$message eq "" || [QuotesKey $id $message]} { set message $code }
+        if {$message eq "" || [QuotesRequest $id $message]} { set message $code }
     } else {
         set code unexpected_response
         set message "Unexpected HTTP $status from the API."
     }
     set request_id [TextField $envelope request_id]
-    if {$request_id eq "" || [QuotesKey $id $request_id]} { set request_id [HeaderOf $headers X-Request-Id] }
+    if {$request_id eq "" || [QuotesRequest $id $request_id]} { set request_id [HeaderOf $headers X-Request-Id] }
     Fail [KindOf $status] $status $code $message $request_id \
         [RetryAfter [HeaderOf $headers Retry-After] [Clock $id]]
 }
 
-# Whether a text holds 12 characters of the key in a row, or a shorter key as a whole: a proxy in front of the API can
-# repeat the request, and with it the key.
-proc ::email_validation::QuotesKey {id text} {
+# Whether a text holds 12 characters of the key in a row, a shorter key as a whole, or an address (an @, or the %40 a
+# URL has for it): a proxy in front of the API can repeat the request, and an error's text ends in logs.
+proc ::email_validation::QuotesRequest {id text} {
+    if {[string first @ $text] >= 0 || [string first %40 $text] >= 0} { return 1 }
     variable clients
     set key $clients($id,key)
     set run [expr {min(12, [string length $key])}]
@@ -339,11 +340,11 @@ proc ::email_validation::QuotesKey {id text} {
     return 0
 }
 
-# Without the headers that quote the key: a request id goes into errors.
+# Without the headers that quote the key or an address: a request id goes into errors.
 proc ::email_validation::WithoutKey {id headers} {
     set kept {}
     foreach {name value} $headers {
-        if {![QuotesKey $id $value]} { lappend kept $name $value }
+        if {![QuotesRequest $id $value]} { lappend kept $name $value }
     }
     return $kept
 }

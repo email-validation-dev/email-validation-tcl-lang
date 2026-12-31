@@ -16,7 +16,7 @@ Documentation: https://email-validation.org/docs/sdks/tcl/
 Get the release beside your program:
 
 ```sh
-git clone --depth 1 --branch v1.0.3 https://github.com/email-validation-dev/email-validation-tcl-lang.git
+git clone --depth 1 --branch v1.0.4 https://github.com/email-validation-dev/email-validation-tcl-lang.git
 ```
 
 Then add its folder to the package path and load the package, as the quick start does.

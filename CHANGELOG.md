@@ -4,6 +4,12 @@ All notable changes to the Tcl SDK (`email_validation`). The format follows [Kee
 Changelog](https://keepachangelog.com/en/1.1.0/) and the SDK uses [Semantic Versioning](https://semver.org/): a new
 vocabulary value, option or operation is a minor release; a removed or renamed public name is a major one.
 
+## [1.0.4] - 2026-12-31
+
+### Security
+
+- Security fixes. Please update to 1.0.4.
+
 ## [1.0.3] - 2026-12-30
 
 ### Changed
